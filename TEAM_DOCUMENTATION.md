@@ -3,8 +3,8 @@
 
 ---
 
-# 🔐 الحج رمضان السكري — Authentication & User Roles
-## (Auth & Security Engineer)
+##  (Auth & Security Engineer)
+ — Authentication & User Roles
 
 ---
 
@@ -258,9 +258,8 @@ sl.registerLazySingleton<AuthRepository>(
 
 ---
 
-# 👤 احمد اسلام — Profile, Onboarding & Health Calculations
 ## (Health Logic Engineer)
-
+— Profile, Onboarding & Health Calculations
 ---
 
 ## Your Responsibility
@@ -514,9 +513,8 @@ class UserDataStore {
 ---
 
 
-# 📊 جو — UI/UX, Progress, Settings & Premium
 ## (Experience & Analytics Engineer)
-
+ — UI/UX, Progress, Settings & Premium
 ---
 
 ## Your Responsibility
@@ -794,9 +792,8 @@ Text(
 
 ---
 
-# 🏋️ بالطة — Training & Exercise System
 ## (Workout Systems Engineer)
-
+— Training & Exercise System
 ---
 
 ## Your Responsibility
