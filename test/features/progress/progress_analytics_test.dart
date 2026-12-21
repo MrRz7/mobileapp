@@ -15,7 +15,7 @@ void main() {
       WorkoutHistoryEntry(date: DateTime(2025, 12, 31), caloriesBurned: 100),
     ];
 
-    test('week includes Monday through Sunday and excludes the prior week', () {
+    test('week includes current-week dates and excludes the prior week', () {
       final result = ProgressAnalytics.fromEntries(
         entries: entries,
         period: ProgressPeriod.week,
@@ -40,7 +40,7 @@ void main() {
       expect(result.workoutsPerBucket.length, 5);
     });
 
-    test('year includes January 1 and excludes the next year', () {
+    test('year includes January 1 and excludes the prior year', () {
       final result = ProgressAnalytics.fromEntries(
         entries: entries,
         period: ProgressPeriod.year,
