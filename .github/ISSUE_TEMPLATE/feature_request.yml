@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest an improvement to FitCoach or the workout_consistency package.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please [check existing requests](https://github.com/MrRz7/mobileapp/issues) first. Use fictional examples and leave out personal information, health records and credentials.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Tell us which screen or Dart function you use and where you get stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would make that easier?
+      description: A sketch, a sample input and output, or a short description is enough.

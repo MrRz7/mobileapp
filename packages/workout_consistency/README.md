@@ -6,8 +6,17 @@ clock, store no history, and have no runtime dependencies.
 
 ## Install
 
-Use Dart 3 or newer. To depend on the package from the repository, add this
-entry to your app's `pubspec.yaml` and run `dart pub get` or `flutter pub get`.
+Install [workout_consistency from pub.dev](https://pub.dev/packages/workout_consistency)
+in a Dart 3 or Flutter project.
+
+```sh
+dart pub add workout_consistency
+```
+
+### Development version
+
+To use the source from GitHub, add this entry to your app's `pubspec.yaml`
+and run `dart pub get` or `flutter pub get`.
 
 ```yaml
 dependencies:

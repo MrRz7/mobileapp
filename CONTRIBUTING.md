@@ -2,6 +2,8 @@
 
 A useful first contribution can be a reproducible bug report, a test for a missing case, or a focused improvement to the demo. Check [existing issues](https://github.com/MrRz7/mobileapp/issues) first.
 
+[Good first issues](https://github.com/MrRz7/mobileapp/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) have a small scope and a starting point in the code. [Help wanted](https://github.com/MrRz7/mobileapp/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) includes larger features and design questions. If someone has already started a change, discuss how you can help in the issue.
+
 For a bug, include the Flutter version, platform, steps, expected result and actual result. Reproduce with the local demo and remove personal details from screenshots. Keep credentials, real health records and private project settings out of issues, patches and logs.
 
 ## Check the Flutter app

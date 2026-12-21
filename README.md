@@ -3,6 +3,7 @@
 A Flutter app for exploring a week of workouts, building meals and tracking progress. I built FitCoach independently in my second year of university, with coding assistance from Claude. I’m sharing the app and its [workout tracking package](packages/workout_consistency) so other developers can run the demo, study the code and reuse the calculations.
 
 [![Flutter and Dart checks](https://github.com/MrRz7/mobileapp/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/MrRz7/mobileapp/actions/workflows/checks.yml)
+[![workout_consistency on pub.dev](https://img.shields.io/pub/v/workout_consistency.svg?label=workout_consistency)](https://pub.dev/packages/workout_consistency)
 [![License — MIT](https://img.shields.io/badge/license-MIT-317A52)](LICENSE)
 
 <p align="center">
@@ -51,13 +52,28 @@ Provide both values together. [Supabase publishable keys](https://supabase.com/d
 
 ## Use the Dart package
 
-[`workout_consistency`](packages/workout_consistency) calculates workout completion and consecutive training days without Flutter or a database. Its [example](packages/workout_consistency/example/main.dart) shows how to count multiple workouts on one day. The app uses the same code in its progress calculations.
+[`workout_consistency` on pub.dev](https://pub.dev/packages/workout_consistency) calculates workout completion and consecutive training days without Flutter or a database. The app uses the [local source](packages/workout_consistency) for the same calculations. To use the library in your own Dart or Flutter project, run the following command.
 
-```dart
-final percent = workoutCompletionPercent(completed: 3, scheduled: 4); // 75.0
+```sh
+dart pub add workout_consistency
 ```
 
-See the [package README](packages/workout_consistency/README.md) for installation from Git and the full API.
+```dart
+import 'package:workout_consistency/workout_consistency.dart';
+
+void main() {
+  final percent = workoutCompletionPercent(completed: 3, scheduled: 4);
+  print(percent); // 75.0
+}
+```
+
+The [runnable example](packages/workout_consistency/example/main.dart) shows how to count multiple workouts on one day. See the [API reference](https://pub.dev/documentation/workout_consistency/latest/) for details.
+
+## Get involved
+
+For a first contribution, try [handling an empty weight history](https://github.com/MrRz7/mobileapp/issues/2). If you enjoy working with charts, help [connect the period selector to the progress data](https://github.com/MrRz7/mobileapp/issues/3). Both tasks use fictional data and run without a backend.
+
+You can also [report a bug or suggest a feature](https://github.com/MrRz7/mobileapp/issues/new/choose). Please use the sample profile and keep personal information out of reports.
 
 ## Development
 

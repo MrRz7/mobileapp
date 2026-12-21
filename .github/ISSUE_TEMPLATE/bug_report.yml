@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a problem in FitCoach or the workout_consistency package.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Use sample data and remove personal details, health records, keys and passwords from screenshots, logs and code.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Start from **Try the demo** if possible. For a package bug, a short Dart example with sample inputs works well.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect, and what happened instead?
+      description: Include any relevant error message.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Where did you see it?
+      description: Share your platform and Flutter or Dart version, if known.
+      placeholder: Chrome on Windows 11, Flutter 3.50.3
