@@ -37,6 +37,14 @@ void main() {
     await tester.tap(find.byTooltip('Progress'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Your Progress'), findsOneWidget);
+    expect(find.text('This month'), findsOneWidget);
+    await tester.tap(find.text('Week'));
+    await tester.pumpAndSettle();
+    expect(find.text('This week'), findsOneWidget);
+    await tester.tap(find.text('Year'));
+    await tester.pumpAndSettle();
+    expect(find.text('This year'), findsOneWidget);
+    expect(find.text('Workout Activity'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });

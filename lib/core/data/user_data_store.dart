@@ -1,5 +1,7 @@
 import 'package:workout_consistency/workout_consistency.dart';
 
+import '../../features/progress/domain/progress_analytics.dart';
+
 import '../entities/enums.dart';
 import '../entities/user_role.dart';
 
@@ -181,6 +183,8 @@ class UserDataStore {
 
   // Current logged in user email
   static String? _currentUserEmail;
+
+  static final Map<String, List<WorkoutHistoryEntry>> _workoutHistory = {};
   
   // Last workout date for streak tracking
   static final Map<String, DateTime?> _lastWorkoutDate = {};
@@ -216,6 +220,14 @@ class UserDataStore {
     final profile = _userProfiles[_currentUserEmail];
     final progress = _userProgress[_currentUserEmail];
     final now = DateTime.now();
+    _workoutHistory.putIfAbsent(_currentUserEmail!, () => _createSampleWorkoutHistory(
+      profile: profile,
+      progress: progress,
+      now: now,
+    ));
+    _workoutHistory[_currentUserEmail!]!.add(
+      WorkoutHistoryEntry(date: now, caloriesBurned: caloriesBurned),
+    );
 
     if (profile != null) {
       final newStreak = nextWorkoutStreak(
@@ -259,6 +271,59 @@ class UserDataStore {
     
     // Notify listeners that data changed
     _notifyListeners();
+  }
+
+  static List<WorkoutHistoryEntry> getCurrentUserWorkoutHistory() {
+    final email = _currentUserEmail;
+    if (email == null) return const [];
+    return List.unmodifiable(_workoutHistory.putIfAbsent(email, () {
+      return _createSampleWorkoutHistory(
+        profile: _userProfiles[email],
+        progress: _userProgress[email],
+        now: DateTime.now(),
+      );
+    }));
+  }
+
+  static List<WorkoutHistoryEntry> _createSampleWorkoutHistory({
+    required UserProfileData? profile,
+    required UserProgressData? progress,
+    required DateTime now,
+  }) {
+    if (profile == null || progress == null) return [];
+    final monthCount = progress.workoutsThisMonth.clamp(0, 31).toInt();
+    final weekCount = progress.workoutsThisWeek.clamp(0, monthCount).toInt();
+    final entries = <WorkoutHistoryEntry>[];
+    final monthlyCalories = progress.caloriesBurnedThisMonth;
+    final oldCount = (profile.workoutsCompleted - monthCount).clamp(0, 10000).toInt();
+    final oldCalories = (profile.totalCaloriesBurned - monthlyCalories).clamp(0, 100000000).toInt();
+
+    for (var i = 0; i < monthCount; i++) {
+      final daysAgo = i < weekCount
+          ? ((now.weekday - 1) - (i % now.weekday)).clamp(0, now.day - 1).toInt()
+          : (7 + ((i - weekCount) * 23 ~/ (monthCount - weekCount).clamp(1, 10000)))
+              .clamp(0, now.day - 1)
+              .toInt();
+      final calories = monthCount == 0
+          ? 0
+          : monthlyCalories ~/ monthCount + (i < monthlyCalories % monthCount ? 1 : 0);
+      entries.add(WorkoutHistoryEntry(
+        date: DateTime(now.year, now.month, now.day).subtract(Duration(days: daysAgo)),
+        caloriesBurned: calories,
+      ));
+    }
+
+    for (var i = 0; i < oldCount; i++) {
+      final daysAgo = (31 + (i * 334 ~/ oldCount.clamp(1, 10000))).toInt();
+      final calories = oldCount == 0
+          ? 0
+          : oldCalories ~/ oldCount + (i < oldCalories % oldCount ? 1 : 0);
+      entries.add(WorkoutHistoryEntry(
+        date: DateTime(now.year, now.month, now.day).subtract(Duration(days: daysAgo)),
+        caloriesBurned: calories,
+      ));
+    }
+    return entries;
   }
 
   static UserProfileData? getCurrentUserProfile() {
