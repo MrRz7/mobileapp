@@ -1,4 +1,9 @@
 # Adaptive Fitness Coach - Team Documentation
+
+> **Archived coursework.** This discussion guide groups the code by role for
+> a university presentation. I built the project independently. See the
+> [README](README.md) for current authentication and setup instructions.
+
 ## Doctor Discussion Guide & Code Explanation
 
 ---

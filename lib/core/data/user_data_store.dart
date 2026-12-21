@@ -1,3 +1,5 @@
+import 'package:workout_consistency/workout_consistency.dart';
+
 import '../entities/enums.dart';
 import '../entities/user_role.dart';
 
@@ -214,31 +216,13 @@ class UserDataStore {
     final profile = _userProfiles[_currentUserEmail];
     final progress = _userProgress[_currentUserEmail];
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    
+
     if (profile != null) {
-      // Calculate streak properly
-      int newStreak = profile.currentStreak;
-      final lastWorkout = _lastWorkoutDate[_currentUserEmail!];
-      
-      if (lastWorkout == null) {
-        // First workout ever
-        newStreak = 1;
-      } else {
-        final lastWorkoutDay = DateTime(lastWorkout.year, lastWorkout.month, lastWorkout.day);
-        final daysDiff = today.difference(lastWorkoutDay).inDays;
-        
-        if (daysDiff == 0) {
-          // Same day, don't increase streak
-        } else if (daysDiff == 1) {
-          // Consecutive day, increase streak
-          newStreak = profile.currentStreak + 1;
-        } else {
-          // Streak broken, start new
-          newStreak = 1;
-        }
-      }
-      
+      final newStreak = nextWorkoutStreak(
+        workout: now,
+        lastWorkout: _lastWorkoutDate[_currentUserEmail!],
+        currentStreak: profile.currentStreak,
+      );
       _lastWorkoutDate[_currentUserEmail!] = now;
       
       _userProfiles[_currentUserEmail!] = profile.copyWith(
@@ -250,13 +234,16 @@ class UserDataStore {
     
     if (progress != null) {
       final newWeeklyDays = List<bool>.from(progress.weeklyWorkoutDays);
-      final todayIndex = DateTime.now().weekday - 1;
+      final todayIndex = now.weekday - 1;
       if (todayIndex >= 0 && todayIndex < 7) {
         newWeeklyDays[todayIndex] = true;
       }
       
       final completedDays = newWeeklyDays.where((d) => d).length;
-      final consistency = ((completedDays / 7) * 100).round();
+      final consistency = workoutCompletionPercent(
+        completed: completedDays,
+        scheduled: 7,
+      ).round();
       
       _userProgress[_currentUserEmail!] = UserProgressData(
         workoutsThisWeek: progress.workoutsThisWeek + 1,

@@ -1,5 +1,9 @@
 # Adaptive Fitness Coach - Complete Documentation
 
+> **Archived university notes.** These describe an earlier version and include
+> planned features. For current setup, supported platforms and limitations,
+> see the [README](README.md). Use only sample data when exploring the demo.
+
 ## Table of Contents
 1. [Project Overview](#project-overview)
 2. [Technology Stack](#technology-stack)

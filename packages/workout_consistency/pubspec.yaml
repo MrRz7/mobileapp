@@ -1,0 +1,17 @@
+name: workout_consistency
+description: Calculate workout completion percentages and daily streaks from calendar dates in Dart and Flutter, without runtime dependencies.
+version: 0.1.0
+repository: https://github.com/MrRz7/mobileapp/tree/main/packages/workout_consistency
+issue_tracker: https://github.com/MrRz7/mobileapp/issues
+topics:
+  - fitness
+  - workout
+  - streaks
+  - habit-tracker
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dev_dependencies:
+  lints: ^3.0.0
+  test: ^1.24.0

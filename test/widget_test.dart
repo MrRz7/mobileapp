@@ -1,30 +1,42 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:adaptive_fitness_coach/core/config/supabase_config.dart';
+import 'package:adaptive_fitness_coach/features/profile/presentation/pages/onboarding_page.dart';
+import 'package:adaptive_fitness_coach/injection_container.dart' as di;
+import 'package:adaptive_fitness_coach/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:adaptive_fitness_coach/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    expect(SupabaseConfig.isConfigured, isFalse);
+    await di.init();
+  });
+  tearDown(() => di.sl.reset());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('local sign-in rejects empty fields and opens onboarding',
+      (tester) async {
+    tester.view.physicalSize = const Size(440, 960);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const AdaptiveFitnessCoachApp());
+    // The logo animates continuously, so pump a fixed number of frames.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Try the demo'), findsOneWidget);
+    await tester.tap(find.text('Sign In'));
     await tester.pump();
+    expect(find.text('Please enter your email'), findsOneWidget);
+    expect(find.text('Please enter your password'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'demo@fitness.com');
+    await tester.enterText(fields.at(1), 'demo123');
+    await tester.tap(find.text('Sign In'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(OnboardingPage), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

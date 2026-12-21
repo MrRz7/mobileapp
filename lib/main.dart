@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,6 +14,10 @@ import 'features/auth/presentation/pages/sign_in_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    final license = await rootBundle.loadString('assets/fonts/poppins/OFL.txt');
+    yield LicenseEntryWithLineBreaks(['Poppins'], license);
+  });
   
   // Set preferred orientations for mobile
   await SystemChrome.setPreferredOrientations([

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Helper extension to get adaptive colors based on theme
 extension AppColorsExtension on BuildContext {
@@ -98,6 +97,7 @@ class AppTheme {
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Poppins',
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.darkBg,
       colorScheme: const ColorScheme.dark(
@@ -106,46 +106,46 @@ class AppTheme {
         surface: AppColors.darkCard,
         error: Color(0xFFCF6679),
       ),
-      textTheme: GoogleFonts.poppinsTextTheme(ThemeData.dark().textTheme).copyWith(
-        displayLarge: GoogleFonts.poppins(
+      textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Poppins').copyWith(
+        displayLarge: const TextStyle(fontFamily: 'Poppins',
           fontSize: 32,
           fontWeight: FontWeight.bold,
           color: AppColors.textLight,
         ),
-        headlineLarge: GoogleFonts.poppins(
+        headlineLarge: const TextStyle(fontFamily: 'Poppins',
           fontSize: 28,
           fontWeight: FontWeight.bold,
           color: AppColors.textLight,
         ),
-        headlineMedium: GoogleFonts.poppins(
+        headlineMedium: const TextStyle(fontFamily: 'Poppins',
           fontSize: 24,
           fontWeight: FontWeight.w600,
           color: AppColors.textLight,
         ),
-        headlineSmall: GoogleFonts.poppins(
+        headlineSmall: const TextStyle(fontFamily: 'Poppins',
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: AppColors.textLight,
         ),
-        titleLarge: GoogleFonts.poppins(
+        titleLarge: const TextStyle(fontFamily: 'Poppins',
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: AppColors.textLight,
         ),
-        titleMedium: GoogleFonts.poppins(
+        titleMedium: const TextStyle(fontFamily: 'Poppins',
           fontSize: 16,
           fontWeight: FontWeight.w500,
           color: AppColors.textLight,
         ),
-        bodyLarge: GoogleFonts.poppins(
+        bodyLarge: const TextStyle(fontFamily: 'Poppins',
           fontSize: 16,
           color: AppColors.textLight,
         ),
-        bodyMedium: GoogleFonts.poppins(
+        bodyMedium: const TextStyle(fontFamily: 'Poppins',
           fontSize: 14,
           color: AppColors.textGrey,
         ),
-        labelLarge: GoogleFonts.poppins(
+        labelLarge: const TextStyle(fontFamily: 'Poppins',
           fontSize: 14,
           fontWeight: FontWeight.w600,
           color: AppColors.textLight,
@@ -167,7 +167,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: GoogleFonts.poppins(
+          textStyle: const TextStyle(fontFamily: 'Poppins',
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
@@ -199,20 +199,20 @@ class AppTheme {
           borderSide: const BorderSide(color: AppColors.primaryStart, width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        hintStyle: GoogleFonts.poppins(color: AppColors.textGrey),
+        hintStyle: const TextStyle(fontFamily: 'Poppins', color: AppColors.textGrey),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.darkCard,
         indicatorColor: AppColors.primaryStart.withOpacity(0.2),
         labelTextStyle: WidgetStateProperty.all(
-          GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500),
+          const TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w500),
         ),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: GoogleFonts.poppins(
+        titleTextStyle: const TextStyle(fontFamily: 'Poppins',
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: AppColors.textLight,
@@ -239,6 +239,7 @@ class AppTheme {
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Poppins',
       brightness: Brightness.light,
       scaffoldBackgroundColor: AppColors.lightBg,
       colorScheme: const ColorScheme.light(
@@ -246,37 +247,37 @@ class AppTheme {
         secondary: AppColors.accent,
         surface: AppColors.lightCard,
       ),
-      textTheme: GoogleFonts.poppinsTextTheme(ThemeData.light().textTheme).copyWith(
-        displayLarge: GoogleFonts.poppins(
+      textTheme: ThemeData.light().textTheme.apply(fontFamily: 'Poppins').copyWith(
+        displayLarge: const TextStyle(fontFamily: 'Poppins',
           fontSize: 32,
           fontWeight: FontWeight.bold,
           color: AppColors.textDark,
         ),
-        headlineLarge: GoogleFonts.poppins(
+        headlineLarge: const TextStyle(fontFamily: 'Poppins',
           fontSize: 28,
           fontWeight: FontWeight.bold,
           color: AppColors.textDark,
         ),
-        headlineMedium: GoogleFonts.poppins(
+        headlineMedium: const TextStyle(fontFamily: 'Poppins',
           fontSize: 24,
           fontWeight: FontWeight.w600,
           color: AppColors.textDark,
         ),
-        headlineSmall: GoogleFonts.poppins(
+        headlineSmall: const TextStyle(fontFamily: 'Poppins',
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: AppColors.textDark,
         ),
-        titleLarge: GoogleFonts.poppins(
+        titleLarge: const TextStyle(fontFamily: 'Poppins',
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: AppColors.textDark,
         ),
-        bodyLarge: GoogleFonts.poppins(
+        bodyLarge: const TextStyle(fontFamily: 'Poppins',
           fontSize: 16,
           color: AppColors.textDark,
         ),
-        bodyMedium: GoogleFonts.poppins(
+        bodyMedium: const TextStyle(fontFamily: 'Poppins',
           fontSize: 14,
           color: AppColors.textGrey,
         ),
@@ -320,14 +321,14 @@ class AppTheme {
         backgroundColor: AppColors.lightCard,
         indicatorColor: AppColors.primaryStart.withOpacity(0.2),
         labelTextStyle: WidgetStateProperty.all(
-          GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500),
+          const TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w500),
         ),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: GoogleFonts.poppins(
+        titleTextStyle: const TextStyle(fontFamily: 'Poppins',
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: AppColors.textDark,

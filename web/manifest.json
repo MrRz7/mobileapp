@@ -1,11 +1,11 @@
 {
-    "name": "adaptive_fitness_coach",
-    "short_name": "adaptive_fitness_coach",
+    "name": "Adaptive Fitness Coach",
+    "short_name": "FitCoach",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0D0D0D",
+    "theme_color": "#667EEA",
+    "description": "Explore sample workouts, plan meals and track progress in FitCoach.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

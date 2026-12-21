@@ -140,8 +140,6 @@ class SupabaseAuthDataSourceImpl implements FirebaseAuthDataSource {
         'user_id': oderId,
         'email': email,
         'display_name': email.split('@').first,
-        'role': 'free',
-        'created_at': DateTime.now().toIso8601String(),
       });
     } catch (e) {
       // Profile might already exist, ignore error

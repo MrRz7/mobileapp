@@ -33,6 +33,18 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Local credentials and device-specific signing configuration
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+*.local.json
+/packages/*/pubspec.lock
+/packages/*/coverage/
+/packages/*/build/
+
 # Symbolication related
 app.*.symbols
 

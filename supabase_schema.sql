@@ -2,14 +2,9 @@
 -- SUPABASE DATABASE SCHEMA FOR ADAPTIVE FITNESS COACH
 -- ═══════════════════════════════════════════════════════════════════════════
 -- 
--- HOW TO USE:
--- 1. Go to your Supabase project dashboard
--- 2. Click "SQL Editor" in the sidebar
--- 3. Click "New Query"
--- 4. Paste this entire file
--- 5. Click "Run"
---
--- This creates all the tables needed for the fitness app!
+-- Optional example for a fresh development project. The local demo does
+-- not need this schema. See README.md before enabling Supabase Auth.
+-- This file does not migrate existing projects or sync local fitness data.
 -- ═══════════════════════════════════════════════════════════════════════════
 
 -- Enable UUID extension
@@ -134,11 +129,18 @@ ALTER TABLE weight_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE nutrition_logs ENABLE ROW LEVEL SECURITY;
 
 -- Policies for user_profiles
+-- Only a trusted backend can assign roles. The app inserts the identifying
+-- columns and lets the database supply the default role and timestamps.
+REVOKE INSERT, UPDATE ON public.user_profiles FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.user_profiles TO authenticated;
+GRANT INSERT (user_id, email, display_name) ON public.user_profiles TO authenticated;
+GRANT UPDATE (display_name) ON public.user_profiles TO authenticated;
+
 CREATE POLICY "Users can view own profile" ON user_profiles
     FOR SELECT USING (auth.uid() = user_id);
 
 CREATE POLICY "Users can insert own profile" ON user_profiles
-    FOR INSERT WITH CHECK (auth.uid() = user_id);
+    FOR INSERT WITH CHECK (auth.uid() = user_id AND role = 'free');
 
 CREATE POLICY "Users can update own profile" ON user_profiles
     FOR UPDATE USING (auth.uid() = user_id);

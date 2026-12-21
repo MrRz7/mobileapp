@@ -5,8 +5,10 @@ import 'package:iconsax/iconsax.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/gradient_button.dart';
 import '../../../../core/widgets/app_logo.dart';
+import '../../../../core/config/supabase_config.dart';
 import '../bloc/auth_bloc.dart';
 import 'sign_up_page.dart';
+import '../../../profile/presentation/pages/home_page.dart';
 import '../../../profile/presentation/pages/onboarding_page.dart';
 
 class SignInPage extends StatefulWidget {
@@ -21,6 +23,7 @@ class _SignInPageState extends State<SignInPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _openingDemo = false;
 
   @override
   void dispose() {
@@ -44,6 +47,7 @@ class _SignInPageState extends State<SignInPage> {
       body: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthError) {
+            _openingDemo = false;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
@@ -54,7 +58,9 @@ class _SignInPageState extends State<SignInPage> {
             );
           } else if (state is Authenticated) {
             Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => const OnboardingPage()),
+              MaterialPageRoute(
+                builder: (_) => _openingDemo ? const HomePage() : const OnboardingPage(),
+              ),
             );
           }
         },
@@ -82,22 +88,6 @@ class _SignInPageState extends State<SignInPage> {
                       
                       // Password Field
                       _buildPasswordField().animate().fadeIn(delay: 300.ms, duration: 600.ms).slideX(begin: 0.2),
-                      const SizedBox(height: 12),
-                      
-                      // Forgot Password
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: () {},
-                          child: Text(
-                            'Forgot Password?',
-                            style: TextStyle(
-                              color: AppColors.primaryStart,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ).animate().fadeIn(delay: 400.ms),
                       const SizedBox(height: 24),
                       
                       // Sign In Button
@@ -113,20 +103,13 @@ class _SignInPageState extends State<SignInPage> {
                       ).animate().fadeIn(delay: 500.ms, duration: 600.ms).slideY(begin: 0.3),
                       const SizedBox(height: 32),
                       
-                      // Divider
-                      _buildDivider().animate().fadeIn(delay: 600.ms),
-                      const SizedBox(height: 32),
-                      
-                      // Social Login
-                      _buildSocialLogin().animate().fadeIn(delay: 700.ms, duration: 600.ms),
-                      const SizedBox(height: 32),
-                      
                       // Sign Up Link
                       _buildSignUpLink().animate().fadeIn(delay: 800.ms),
                       
-                      // Demo credentials hint
-                      const SizedBox(height: 24),
-                      _buildDemoHint().animate().fadeIn(delay: 900.ms),
+                      if (!SupabaseConfig.isConfigured) ...[
+                        const SizedBox(height: 24),
+                        _buildDemoButton().animate().fadeIn(delay: 700.ms),
+                      ],
                     ],
                   ),
                 ),
@@ -217,66 +200,6 @@ class _SignInPageState extends State<SignInPage> {
     );
   }
 
-  Widget _buildDivider() {
-    return Row(
-      children: [
-        Expanded(child: Divider(color: AppColors.textGrey.withOpacity(0.3))),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'or continue with',
-            style: TextStyle(color: AppColors.textGrey),
-          ),
-        ),
-        Expanded(child: Divider(color: AppColors.textGrey.withOpacity(0.3))),
-      ],
-    );
-  }
-
-  Widget _buildSocialLogin() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _buildSocialButton(Icons.g_mobiledata_rounded, 'Google'),
-        const SizedBox(width: 20),
-        _buildSocialButton(Icons.apple, 'Apple'),
-      ],
-    );
-  }
-
-  Widget _buildSocialButton(IconData icon, String label) {
-    return Container(
-      width: 140,
-      height: 56,
-      decoration: BoxDecoration(
-        color: AppColors.darkCardLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {},
-          borderRadius: BorderRadius.circular(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: AppColors.textLight, size: 22),
-              const SizedBox(width: 10),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: AppColors.textLight,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildSignUpLink() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -303,27 +226,27 @@ class _SignInPageState extends State<SignInPage> {
     );
   }
 
-  Widget _buildDemoHint() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.accent.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.accent.withOpacity(0.3)),
-      ),
-      child: Row(
+  Widget _buildDemoButton() {
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, state) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(Iconsax.info_circle, color: AppColors.accent, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'Demo: demo@fitness.com / demo123',
-              style: TextStyle(
-                color: AppColors.accent,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
+          OutlinedButton.icon(
+            onPressed: state is AuthLoading ? null : () {
+              _openingDemo = true;
+              context.read<AuthBloc>().add(const SignInRequested(
+                email: 'demo@fitness.com',
+                password: 'demo123',
+              ));
+            },
+            icon: const Icon(Iconsax.play_circle),
+            label: const Text('Try the demo'),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Explore with sample data. Changes reset on restart.',
+            style: Theme.of(context).textTheme.bodySmall,
+            textAlign: TextAlign.center,
           ),
         ],
       ),
