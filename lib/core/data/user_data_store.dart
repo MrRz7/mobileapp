@@ -300,7 +300,7 @@ class UserDataStore {
 
     for (var i = 0; i < monthCount; i++) {
       final daysAgo = i < weekCount
-          ? i
+          ? (now.weekday - 1) - (i % now.weekday)
           : 7 + ((i - weekCount) * 23 ~/ (monthCount - weekCount).clamp(1, 10000));
       final calories = monthCount == 0
           ? 0
