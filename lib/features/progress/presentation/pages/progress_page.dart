@@ -5,6 +5,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/data/user_data_store.dart';
+import '../../domain/progress_analytics.dart';
 
 class ProgressPage extends StatefulWidget {
   const ProgressPage({super.key});
@@ -39,6 +40,11 @@ class _ProgressPageState extends State<ProgressPage> {
   Widget build(BuildContext context) {
     final profile = UserDataStore.getCurrentUserProfile();
     final progress = UserDataStore.getCurrentUserProgress();
+    final analytics = ProgressAnalytics.fromEntries(
+      entries: UserDataStore.getCurrentUserWorkoutHistory(),
+      period: ProgressPeriod.values[_selectedPeriod],
+      now: DateTime.now(),
+    );
     
     return Scaffold(
       body: Container(
@@ -57,12 +63,12 @@ class _ProgressPageState extends State<ProgressPage> {
                     .animate()
                     .fadeIn(delay: 100.ms, duration: 500.ms),
                 const SizedBox(height: 24),
-                _buildWeightChart(profile, progress)
+                _buildActivityChart(analytics)
                     .animate()
                     .fadeIn(delay: 200.ms, duration: 500.ms)
                     .slideY(begin: 0.2),
                 const SizedBox(height: 24),
-                _buildStatsGrid(progress)
+                _buildStatsGrid(analytics)
                     .animate()
                     .fadeIn(delay: 300.ms, duration: 500.ms),
                 const SizedBox(height: 24),
@@ -149,238 +155,148 @@ class _ProgressPageState extends State<ProgressPage> {
     );
   }
 
-  Widget _buildWeightChart(UserProfileData? profile, UserProgressData? progress) {
-    final currentWeight = profile?.weight ?? 75.0;
-    final weightChange = progress?.weightChange ?? 0.0;
-    final weights = progress?.recentWeights ?? [currentWeight];
-    
-    // Generate chart data from weight history
-    final spots = <FlSpot>[];
-    for (var i = 0; i < weights.length && i < 5; i++) {
-      spots.add(FlSpot(i.toDouble(), weights[i]));
-    }
-    if (spots.isEmpty) {
-      spots.add(FlSpot(0, currentWeight));
-    }
-    
-    final minWeight = weights.reduce((a, b) => a < b ? a : b) - 2;
-    final maxWeight = weights.reduce((a, b) => a > b ? a : b) + 2;
-    
-    final isLosing = weightChange < 0;
-    final changeColor = isLosing ? AppColors.accentGreen : (weightChange > 0 ? AppColors.accentOrange : AppColors.textGrey);
-    final changeIcon = isLosing ? Iconsax.arrow_down_2 : (weightChange > 0 ? Iconsax.arrow_up_2 : Iconsax.minus);
-    
+  Widget _buildActivityChart(ProgressAnalytics analytics) {
+    final spots = <FlSpot>[
+      for (var i = 0; i < analytics.workoutsPerBucket.length; i++)
+        FlSpot(i.toDouble(), analytics.workoutsPerBucket[i].toDouble()),
+    ];
+    final maxWorkouts = analytics.workoutsPerBucket.fold<int>(
+      0,
+      (maximum, value) => value > maximum ? value : maximum,
+    );
+
     return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Weight Progress',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        '${currentWeight.toStringAsFixed(1)} kg',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: changeColor.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              changeIcon,
-                              size: 14,
-                              color: changeColor,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${weightChange >= 0 ? '+' : ''}${weightChange.toStringAsFixed(1)} kg',
-                              style: TextStyle(
-                                color: changeColor,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.darkCardLight,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Iconsax.weight,
-                  color: AppColors.primaryStart,
-                  size: 20,
-                ),
-              ),
-            ],
+          Text('Workout Activity', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            'Workouts completed this ${analytics.period.name}',
+            style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 24),
-          SizedBox(
-            height: 200,
-            child: LineChart(
-              LineChartData(
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  horizontalInterval: 1,
-                  getDrawingHorizontalLine: (value) {
-                    return FlLine(
+          if (analytics.workouts == 0)
+            const SizedBox(
+              height: 200,
+              child: Center(child: Text('No workouts recorded for this period yet.')),
+            )
+          else
+            SizedBox(
+              height: 200,
+              child: LineChart(
+                LineChartData(
+                  minX: 0,
+                  maxX: (spots.length - 1).toDouble(),
+                  minY: 0,
+                  maxY: (maxWorkouts + 1).toDouble(),
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    getDrawingHorizontalLine: (value) => FlLine(
                       color: AppColors.darkCardLight,
                       strokeWidth: 1,
-                    );
-                  },
-                ),
-                titlesData: FlTitlesData(
-                  show: true,
-                  rightTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
+                    ),
                   ),
-                  topTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 30,
-                      interval: 1,
-                      getTitlesWidget: (value, meta) {
-                        final labels = ['W1', 'W2', 'W3', 'W4', 'W5'];
-                        if (value.toInt() >= 0 && value.toInt() < labels.length) {
+                  titlesData: FlTitlesData(
+                    show: true,
+                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 30,
+                        interval: 1,
+                        getTitlesWidget: (value, meta) {
+                          final index = value.toInt();
+                          if (index < 0 || index >= analytics.bucketLabels.length) {
+                            return const SizedBox.shrink();
+                          }
                           return Padding(
                             padding: const EdgeInsets.only(top: 8),
                             child: Text(
-                              labels[value.toInt()],
-                              style: const TextStyle(
-                                color: AppColors.textGrey,
-                                fontSize: 12,
-                              ),
+                              analytics.bucketLabels[index],
+                              style: const TextStyle(color: AppColors.textGrey, fontSize: 11),
                             ),
                           );
-                        }
-                        return const Text('');
-                      },
+                        },
+                      ),
                     ),
-                  ),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      interval: 1,
-                      reservedSize: 40,
-                      getTitlesWidget: (value, meta) {
-                        return Text(
-                          '${value.toInt()}',
-                          style: const TextStyle(
-                            color: AppColors.textGrey,
-                            fontSize: 12,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                borderData: FlBorderData(show: false),
-                minX: 0,
-                maxX: (spots.length - 1).toDouble().clamp(1, 4),
-                minY: minWeight,
-                maxY: maxWeight,
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: spots,
-                    isCurved: true,
-                    gradient: AppColors.primaryGradient,
-                    barWidth: 3,
-                    isStrokeCapRound: true,
-                    dotData: FlDotData(
-                      show: true,
-                      getDotPainter: (spot, percent, barData, index) {
-                        return FlDotCirclePainter(
-                          radius: 5,
-                          color: AppColors.primaryStart,
-                          strokeWidth: 2,
-                          strokeColor: Colors.white,
-                        );
-                      },
-                    ),
-                    belowBarData: BarAreaData(
-                      show: true,
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.primaryStart.withOpacity(0.3),
-                          AppColors.primaryStart.withOpacity(0.0),
-                        ],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 30,
+                        interval: 1,
+                        getTitlesWidget: (value, meta) => Text(
+                          value.toInt().toString(),
+                          style: const TextStyle(color: AppColors.textGrey, fontSize: 11),
+                        ),
                       ),
                     ),
                   ),
-                ],
+                  borderData: FlBorderData(show: false),
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: spots,
+                      isCurved: true,
+                      gradient: AppColors.primaryGradient,
+                      barWidth: 3,
+                      isStrokeCapRound: true,
+                      dotData: FlDotData(show: true),
+                      belowBarData: BarAreaData(
+                        show: true,
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.primaryStart.withOpacity(0.3),
+                            AppColors.primaryStart.withOpacity(0.0),
+                          ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildStatsGrid(UserProgressData? progress) {
-    final workoutsMonth = progress?.workoutsThisMonth ?? 0;
-    final caloriesMonth = progress?.caloriesBurnedThisMonth ?? 0;
-    
-    String formatCalories(int cal) {
-      if (cal >= 1000) {
-        return '${(cal / 1000).toStringAsFixed(1)}k';
-      }
-      return cal.toString();
+  Widget _buildStatsGrid(ProgressAnalytics analytics) {
+    String formatCalories(int calories) {
+      if (calories >= 1000) return '${(calories / 1000).toStringAsFixed(1)}k';
+      return calories.toString();
     }
-    
+
+    final periodLabel = switch (analytics.period) {
+      ProgressPeriod.week => 'This week',
+      ProgressPeriod.month => 'This month',
+      ProgressPeriod.year => 'This year',
+    };
+
     return Row(
       children: [
         Expanded(
           child: _buildStatCard(
             'Workouts',
-            workoutsMonth.toString(),
-            'This month',
+            analytics.workouts.toString(),
+            periodLabel,
             Iconsax.activity,
             AppColors.accentGradient,
-            workoutsMonth > 0 ? '+$workoutsMonth this month' : 'Start working out!',
+            analytics.workouts > 0 ? '${analytics.workouts} completed' : 'No workouts yet',
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: _buildStatCard(
             'Calories',
-            formatCalories(caloriesMonth),
+            formatCalories(analytics.caloriesBurned),
             'Burned',
             Iconsax.flash_1,
             AppColors.warmGradient,
-            caloriesMonth > 0 ? 'Keep burning!' : 'Get moving!',
+            analytics.caloriesBurned > 0 ? 'Keep burning!' : 'Get moving!',
           ),
         ),
       ],
