@@ -291,12 +291,12 @@ class UserDataStore {
     required DateTime now,
   }) {
     if (profile == null || progress == null) return [];
-    final monthCount = progress.workoutsThisMonth.clamp(0, 31);
-    final weekCount = progress.workoutsThisWeek.clamp(0, monthCount);
+    final monthCount = progress.workoutsThisMonth.clamp(0, 31).toInt();
+    final weekCount = progress.workoutsThisWeek.clamp(0, monthCount).toInt();
     final entries = <WorkoutHistoryEntry>[];
     final monthlyCalories = progress.caloriesBurnedThisMonth;
-    final oldCount = (profile.workoutsCompleted - monthCount).clamp(0, 10000);
-    final oldCalories = (profile.totalCaloriesBurned - monthlyCalories).clamp(0, 100000000);
+    final oldCount = (profile.workoutsCompleted - monthCount).clamp(0, 10000).toInt();
+    final oldCalories = (profile.totalCaloriesBurned - monthlyCalories).clamp(0, 100000000).toInt();
 
     for (var i = 0; i < monthCount; i++) {
       final daysAgo = i < weekCount
@@ -314,7 +314,7 @@ class UserDataStore {
     }
 
     for (var i = 0; i < oldCount; i++) {
-      final daysAgo = 31 + (i * 334 ~/ oldCount.clamp(1, 10000));
+      final daysAgo = (31 + (i * 334 ~/ oldCount.clamp(1, 10000))).toInt();
       final calories = oldCount == 0
           ? 0
           : oldCalories ~/ oldCount + (i < oldCalories % oldCount ? 1 : 0);
