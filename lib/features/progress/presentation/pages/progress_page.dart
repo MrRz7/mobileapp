@@ -345,6 +345,13 @@ class _ProgressPageState extends State<ProgressPage> {
             title,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: AppColors.textGrey,
+            ),
+          ),
           const SizedBox(height: 8),
           Text(
             comparison,
