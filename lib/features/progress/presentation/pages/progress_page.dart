@@ -153,6 +153,7 @@ class _ProgressPageState extends State<ProgressPage> {
     final currentWeight = profile?.weight ?? 75.0;
     final weightChange = progress?.weightChange ?? 0.0;
     final weights = progress?.recentWeights ?? [currentWeight];
+    final hasHistory = weights.isNotEmpty;
     
     // Generate chart data from weight history
     final spots = <FlSpot>[];
@@ -163,8 +164,10 @@ class _ProgressPageState extends State<ProgressPage> {
       spots.add(FlSpot(0, currentWeight));
     }
     
-    final minWeight = weights.reduce((a, b) => a < b ? a : b) - 2;
-    final maxWeight = weights.reduce((a, b) => a > b ? a : b) + 2;
+    // Use the plotted values so the chart bounds never reduce an empty list.
+    final chartWeights = weights.isEmpty ? [currentWeight] : weights;
+    final minWeight = chartWeights.reduce((a, b) => a < b ? a : b) - 2;
+    final maxWeight = chartWeights.reduce((a, b) => a > b ? a : b) + 2;
     
     final isLosing = weightChange < 0;
     final changeColor = isLosing ? AppColors.accentGreen : (weightChange > 0 ? AppColors.accentOrange : AppColors.textGrey);
@@ -242,107 +245,138 @@ class _ProgressPageState extends State<ProgressPage> {
             ],
           ),
           const SizedBox(height: 24),
-          SizedBox(
-            height: 200,
-            child: LineChart(
-              LineChartData(
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  horizontalInterval: 1,
-                  getDrawingHorizontalLine: (value) {
-                    return FlLine(
-                      color: AppColors.darkCardLight,
-                      strokeWidth: 1,
-                    );
-                  },
-                ),
-                titlesData: FlTitlesData(
-                  show: true,
-                  rightTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
+          if (hasHistory)
+            SizedBox(
+              height: 200,
+              child: LineChart(
+                LineChartData(
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    horizontalInterval: 1,
+                    getDrawingHorizontalLine: (value) {
+                      return FlLine(
+                        color: AppColors.darkCardLight,
+                        strokeWidth: 1,
+                      );
+                    },
                   ),
-                  topTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 30,
-                      interval: 1,
-                      getTitlesWidget: (value, meta) {
-                        final labels = ['W1', 'W2', 'W3', 'W4', 'W5'];
-                        if (value.toInt() >= 0 && value.toInt() < labels.length) {
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Text(
-                              labels[value.toInt()],
-                              style: const TextStyle(
-                                color: AppColors.textGrey,
-                                fontSize: 12,
+                  titlesData: FlTitlesData(
+                    show: true,
+                    rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 30,
+                        interval: 1,
+                        getTitlesWidget: (value, meta) {
+                          final labels = ['W1', 'W2', 'W3', 'W4', 'W5'];
+                          if (value.toInt() >= 0 && value.toInt() < labels.length) {
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                labels[value.toInt()],
+                                style: const TextStyle(
+                                  color: AppColors.textGrey,
+                                  fontSize: 12,
+                                ),
                               ),
+                            );
+                          }
+                          return const Text('');
+                        },
+                      ),
+                    ),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        interval: 1,
+                        reservedSize: 40,
+                        getTitlesWidget: (value, meta) {
+                          return Text(
+                            '${value.toInt()}',
+                            style: const TextStyle(
+                              color: AppColors.textGrey,
+                              fontSize: 12,
                             ),
                           );
-                        }
-                        return const Text('');
-                      },
-                    ),
-                  ),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      interval: 1,
-                      reservedSize: 40,
-                      getTitlesWidget: (value, meta) {
-                        return Text(
-                          '${value.toInt()}',
-                          style: const TextStyle(
-                            color: AppColors.textGrey,
-                            fontSize: 12,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                borderData: FlBorderData(show: false),
-                minX: 0,
-                maxX: (spots.length - 1).toDouble().clamp(1, 4),
-                minY: minWeight,
-                maxY: maxWeight,
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: spots,
-                    isCurved: true,
-                    gradient: AppColors.primaryGradient,
-                    barWidth: 3,
-                    isStrokeCapRound: true,
-                    dotData: FlDotData(
-                      show: true,
-                      getDotPainter: (spot, percent, barData, index) {
-                        return FlDotCirclePainter(
-                          radius: 5,
-                          color: AppColors.primaryStart,
-                          strokeWidth: 2,
-                          strokeColor: Colors.white,
-                        );
-                      },
-                    ),
-                    belowBarData: BarAreaData(
-                      show: true,
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.primaryStart.withOpacity(0.3),
-                          AppColors.primaryStart.withOpacity(0.0),
-                        ],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
+                        },
                       ),
                     ),
                   ),
-                ],
+                  borderData: FlBorderData(show: false),
+                  minX: 0,
+                  maxX: (spots.length - 1).toDouble().clamp(1, 4),
+                  minY: minWeight,
+                  maxY: maxWeight,
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: spots,
+                      isCurved: true,
+                      gradient: AppColors.primaryGradient,
+                      barWidth: 3,
+                      isStrokeCapRound: true,
+                      dotData: FlDotData(
+                        show: true,
+                        getDotPainter: (spot, percent, barData, index) {
+                          return FlDotCirclePainter(
+                            radius: 5,
+                            color: AppColors.primaryStart,
+                            strokeWidth: 2,
+                            strokeColor: Colors.white,
+                          );
+                        },
+                      ),
+                      belowBarData: BarAreaData(
+                        show: true,
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.primaryStart.withOpacity(0.3),
+                            AppColors.primaryStart.withOpacity(0.0),
+                          ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+            )
+          else
+            _buildEmptyWeightChart(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyWeightChart() {
+    return SizedBox(
+      height: 200,
+      width: double.infinity,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Iconsax.weight,
+            size: 56,
+            color: AppColors.textGrey.withOpacity(0.5),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'No weight history yet',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Update your weight in Settings to see your progress over time.',
+            style: Theme.of(context).textTheme.bodyMedium,
+            textAlign: TextAlign.center,
           ),
         ],
       ),
