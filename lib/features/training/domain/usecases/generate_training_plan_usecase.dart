@@ -21,7 +21,7 @@ class GenerateTrainingPlanUseCase {
   Future<Either<Failure, WorkoutPlan>> call(String userId, UserProfile profile) async {
     try {
       final plan = generatePlan(userId, profile);
-      return repository.savePlan(plan);
+      return await repository.savePlan(plan);
     } catch (e) {
       return Left(DomainFailure.generationFailed(e.toString()));
     }

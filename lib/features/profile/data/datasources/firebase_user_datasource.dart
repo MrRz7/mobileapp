@@ -56,7 +56,7 @@ class FirebaseUserDataSourceImpl implements FirebaseUserDataSource {
       
       await _usersCollection.doc(userId).set(data, SetOptions(merge: true));
       
-      return getUser(userId);
+      return await getUser(userId);
     } catch (e) {
       throw ServerException(e.toString());
     }

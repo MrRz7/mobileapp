@@ -6,7 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/app_fonts.dart';
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadAppFonts);
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     expect(SupabaseConfig.isConfigured, isFalse);
@@ -14,8 +18,32 @@ void main() {
   });
   tearDown(() => di.sl.reset());
 
-  testWidgets('local sign-in rejects empty fields and opens onboarding',
-      (tester) async {
+  testWidgets('Try the demo opens the sample account without onboarding', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(414, 896);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const AdaptiveFitnessCoachApp());
+    for (var i = 0; i < 14; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(find.text('Try the demo'));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byTooltip('Training'), findsOneWidget);
+    expect(find.byType(OnboardingPage), findsNothing);
+    await tester.tap(find.byTooltip('Progress'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Your Progress'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('local sign-in rejects empty fields and opens onboarding', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(440, 960);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

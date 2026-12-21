@@ -3,7 +3,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/gradient_button.dart';
-import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/entities/user_role.dart';
 
 class PremiumPage extends StatefulWidget {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/data/food_database.dart';
 
 class FoodSearchPage extends StatefulWidget {

@@ -1,4 +1,6 @@
+import '../../../../core/entities/date_range.dart';
 import '../../domain/entities/progress_record.dart';
+import '../repositories/mock_progress_repository.dart';
 
 abstract class MockProgressDataSource {
   Future<List<ProgressRecord>> getProgressRecords(String userId);
@@ -6,59 +8,32 @@ abstract class MockProgressDataSource {
 }
 
 class MockProgressDataSourceImpl implements MockProgressDataSource {
+  final _samples = MockProgressRepository();
   final Map<String, List<ProgressRecord>> _progressRecords = {};
-  
+
   @override
   Future<List<ProgressRecord>> getProgressRecords(String userId) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    return _progressRecords[userId] ?? _generateSampleProgress();
+    final saved = _progressRecords[userId];
+    if (saved != null) return List.of(saved);
+
+    // The demo history starts 30 days ago and includes today.
+    final result = await _samples.getRecords(userId, DateRange.lastDays(31));
+    final records = result.fold(
+      (failure) => throw StateError(failure.message),
+      (records) => records,
+    );
+    return List.of(_progressRecords[userId] ??= records);
   }
-  
+
   @override
   Future<void> addProgressRecord(String userId, ProgressRecord record) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    _progressRecords[userId] ??= [];
-    _progressRecords[userId]!.add(record);
-  }
-  
-  List<ProgressRecord> _generateSampleProgress() {
-    final now = DateTime.now();
-    return [
-      ProgressRecord(
-        id: '1',
-        timestamp: now.subtract(const Duration(days: 30)),
-        weight: 82.0,
-        workoutsCompleted: 4,
-        caloriesConsumed: 2100,
-      ),
-      ProgressRecord(
-        id: '2',
-        timestamp: now.subtract(const Duration(days: 23)),
-        weight: 81.5,
-        workoutsCompleted: 5,
-        caloriesConsumed: 2050,
-      ),
-      ProgressRecord(
-        id: '3',
-        timestamp: now.subtract(const Duration(days: 16)),
-        weight: 80.8,
-        workoutsCompleted: 4,
-        caloriesConsumed: 2000,
-      ),
-      ProgressRecord(
-        id: '4',
-        timestamp: now.subtract(const Duration(days: 9)),
-        weight: 80.2,
-        workoutsCompleted: 5,
-        caloriesConsumed: 1980,
-      ),
-      ProgressRecord(
-        id: '5',
-        timestamp: now.subtract(const Duration(days: 2)),
-        weight: 79.5,
-        workoutsCompleted: 5,
-        caloriesConsumed: 1950,
-      ),
-    ];
+    if (record.userId != userId) {
+      throw ArgumentError.value(
+        record.userId,
+        'record.userId',
+        'Mismatched user',
+      );
+    }
+    (_progressRecords[userId] ??= []).add(record);
   }
 }

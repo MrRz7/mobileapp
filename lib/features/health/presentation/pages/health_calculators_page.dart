@@ -358,7 +358,6 @@ class _HealthCalculatorsPageState extends State<HealthCalculatorsPage> {
     
     final difference = currentWeight - idealWeightMid;
     final isOverweight = difference > 0;
-    final isUnderweight = difference < -5;
     
     Color statusColor;
     String statusText;

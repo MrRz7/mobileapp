@@ -24,7 +24,7 @@ class GenerateDietPlanUseCase {
   ) async {
     try {
       final plan = generatePlan(userId, dailyCalories, goal);
-      return repository.savePlan(plan);
+      return await repository.savePlan(plan);
     } catch (e) {
       return Left(DomainFailure.generationFailed(e.toString()));
     }

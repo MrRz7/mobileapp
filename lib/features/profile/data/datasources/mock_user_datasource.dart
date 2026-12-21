@@ -1,7 +1,5 @@
 import '../../domain/entities/user.dart';
 import '../../domain/entities/user_profile.dart';
-import '../../../auth/data/datasources/mock_auth_datasource.dart';
-import '../../../../core/entities/enums.dart';
 
 abstract class MockUserDataSource {
   Future<User?> getUser(String userId);

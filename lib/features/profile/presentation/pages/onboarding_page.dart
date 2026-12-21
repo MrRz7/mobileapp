@@ -6,9 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/gradient_button.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/entities/enums.dart';
-import '../../../../core/entities/user_role.dart';
 import '../../../../core/data/user_data_store.dart';
-import '../../domain/entities/user_profile.dart';
 import '../cubit/profile_cubit.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../injection_container.dart' as di;
@@ -106,7 +104,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       final profileData = UserProfileData(
         email: email,
         displayName: authState.user.displayName ?? email.split('@').first,
-        role: authState.user.role ?? UserRole.free,
+        role: authState.user.role,
         photoUrl: null,
         age: _age,
         gender: _gender ?? Gender.male,
@@ -250,7 +248,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
     return Row(
       children: List.generate(4, (index) {
         final isActive = index <= _currentPage;
-        final isCurrent = index == _currentPage;
         
         return Expanded(
           child: Container(

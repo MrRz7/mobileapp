@@ -34,10 +34,12 @@ class _SignInPageState extends State<SignInPage> {
 
   void _signIn() {
     if (_formKey.currentState!.validate()) {
-      context.read<AuthBloc>().add(SignInRequested(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-      ));
+      context.read<AuthBloc>().add(
+        SignInRequested(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        ),
+      );
     }
   }
 
@@ -53,21 +55,22 @@ class _SignInPageState extends State<SignInPage> {
                 content: Text(state.message),
                 backgroundColor: Colors.red.shade400,
                 behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             );
           } else if (state is Authenticated) {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(
-                builder: (_) => _openingDemo ? const HomePage() : const OnboardingPage(),
+                builder: (_) =>
+                    _openingDemo ? const HomePage() : const OnboardingPage(),
               ),
             );
           }
         },
         child: Container(
-          decoration: BoxDecoration(
-            gradient: context.backgroundGradient,
-          ),
+          decoration: BoxDecoration(gradient: context.backgroundGradient),
           child: SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -79,33 +82,45 @@ class _SignInPageState extends State<SignInPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // Logo and Title
-                      _buildHeader().animate().fadeIn(duration: 600.ms).slideY(begin: -0.3),
+                      _buildHeader()
+                          .animate()
+                          .fadeIn(duration: 600.ms)
+                          .slideY(begin: -0.3),
                       const SizedBox(height: 48),
-                      
+
                       // Email Field
-                      _buildEmailField().animate().fadeIn(delay: 200.ms, duration: 600.ms).slideX(begin: -0.2),
+                      _buildEmailField()
+                          .animate()
+                          .fadeIn(delay: 200.ms, duration: 600.ms)
+                          .slideX(begin: -0.2),
                       const SizedBox(height: 20),
-                      
+
                       // Password Field
-                      _buildPasswordField().animate().fadeIn(delay: 300.ms, duration: 600.ms).slideX(begin: 0.2),
+                      _buildPasswordField()
+                          .animate()
+                          .fadeIn(delay: 300.ms, duration: 600.ms)
+                          .slideX(begin: 0.2),
                       const SizedBox(height: 24),
-                      
+
                       // Sign In Button
                       BlocBuilder<AuthBloc, AuthState>(
-                        builder: (context, state) {
-                          return GradientButton(
-                            text: 'Sign In',
-                            icon: Iconsax.login,
-                            isLoading: state is AuthLoading,
-                            onPressed: _signIn,
-                          );
-                        },
-                      ).animate().fadeIn(delay: 500.ms, duration: 600.ms).slideY(begin: 0.3),
+                            builder: (context, state) {
+                              return GradientButton(
+                                text: 'Sign In',
+                                icon: Iconsax.login,
+                                isLoading: state is AuthLoading,
+                                onPressed: _signIn,
+                              );
+                            },
+                          )
+                          .animate()
+                          .fadeIn(delay: 500.ms, duration: 600.ms)
+                          .slideY(begin: 0.3),
                       const SizedBox(height: 32),
-                      
+
                       // Sign Up Link
                       _buildSignUpLink().animate().fadeIn(delay: 800.ms),
-                      
+
                       if (!SupabaseConfig.isConfigured) ...[
                         const SizedBox(height: 24),
                         _buildDemoButton().animate().fadeIn(delay: 700.ms),
@@ -201,8 +216,8 @@ class _SignInPageState extends State<SignInPage> {
   }
 
   Widget _buildSignUpLink() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
       children: [
         Text(
           "Don't have an account? ",
@@ -210,9 +225,9 @@ class _SignInPageState extends State<SignInPage> {
         ),
         GestureDetector(
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SignUpPage()),
-            );
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const SignUpPage()));
           },
           child: Text(
             'Sign Up',
@@ -232,13 +247,17 @@ class _SignInPageState extends State<SignInPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           OutlinedButton.icon(
-            onPressed: state is AuthLoading ? null : () {
-              _openingDemo = true;
-              context.read<AuthBloc>().add(const SignInRequested(
-                email: 'demo@fitness.com',
-                password: 'demo123',
-              ));
-            },
+            onPressed: state is AuthLoading
+                ? null
+                : () {
+                    _openingDemo = true;
+                    context.read<AuthBloc>().add(
+                      const SignInRequested(
+                        email: 'demo@fitness.com',
+                        password: 'demo123',
+                      ),
+                    );
+                  },
             icon: const Icon(Iconsax.play_circle),
             label: const Text('Try the demo'),
           ),
