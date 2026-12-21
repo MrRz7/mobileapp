@@ -64,7 +64,7 @@ class ProgressAnalytics {
     for (final entry in filtered) {
       final index = switch (period) {
         ProgressPeriod.week => entry.date.weekday - DateTime.monday,
-        ProgressPeriod.month => ((entry.date.day - 1) ~/ 7).clamp(0, 4),
+        ProgressPeriod.month => ((entry.date.day - 1) ~/ 7).clamp(0, 4).toInt(),
         ProgressPeriod.year => entry.date.month - 1,
       };
       buckets[index]++;
